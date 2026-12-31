@@ -1,3 +1,4 @@
+
 name: Spring Boot Build and Deploy
 
 on:
@@ -9,18 +10,20 @@ on:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+
     permissions:
       contents: read
       packages: write
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout Code
+        uses: actions/checkout@v4
 
-      - name: Setup Java 17
+      - name: Setup Java
         uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '17'
 
       - name: Build Application
         run: mvn clean package -DskipTests
@@ -32,16 +35,14 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Lowercase repository name for Docker tag
+      - name: Set Docker Image Name
         run: |
-          echo "IMAGE_TAG=ghcr.io/${{ github.repository_owner }}/sreeenterprises-be-springboot:latest" >> $GITHUB_ENV
+          IMAGE_NAME=$(echo "ghcr.io/${{ github.repository_owner }}/sreeenterprises-be-springboot" | tr '[:upper:]' '[:lower:]')
+          echo "IMAGE_TAG=$IMAGE_NAME:latest" >> $GITHUB_ENV
 
-      - name: Build and push Docker image
+      - name: Build and Push Docker Image
         uses: docker/build-push-action@v6
         with:
           context: .
           push: true
-          tags: ${{ env.IMAGE_TAG }}
-
-		  
-		  
+          tags: "${{ env.IMAGE_TAG }}"
