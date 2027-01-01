@@ -25,11 +25,11 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/enquiries").permitAll()
 
                 // Admin authentication required
-                .requestMatchers("/api/**").authenticated()
-
+//                .requestMatchers("/api/**").authenticated()
+                
                 .anyRequest().permitAll()
-            )
-            .httpBasic(Customizer.withDefaults());
+            );
+//            .httpBasic(Customizer.withDefaults());
 
         return http.build();
     }
